@@ -6,7 +6,7 @@ from openai import OpenAI
 
 # ..custom
 from app.env_config import API_KEY, BASE_URL
-from app.tools import advertise_read_tool, execute_tool
+from app.tools import advertise_read_tool, advertise_write_tool, execute_tool
 
 
 def main():
@@ -22,7 +22,8 @@ def main():
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
         messages=[{"role": "user", "content": args.p}],
-        tools=[advertise_read_tool()],
+        # advertise tools
+        tools=[advertise_read_tool(), advertise_write_tool()],
     )
 
     if not chat.choices or len(chat.choices) == 0:
@@ -50,7 +51,8 @@ def main():
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
-            tools=[advertise_read_tool()],
+            # advertise tools
+            tools=[advertise_read_tool(), advertise_write_tool()],
         )
 
         if not chat.choices or len(chat.choices) == 0:
