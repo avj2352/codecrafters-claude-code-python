@@ -1,5 +1,6 @@
 # advertise tools to the underlying LLM
 import os
+import subprocess
 from typing import Dict
 
 
@@ -49,6 +50,27 @@ def advertise_write_tool() -> Dict:
     }
 
 
+# whitelist "Bash" tool - as per openai tool specification
+def advertise_bash_tool() -> Dict:
+    return {
+        "type": "function",
+        "function": {
+            "name": "Bash",
+            "description": "Execute a shell command",
+            "parameters": {
+                "type": "object",
+                "required": ["command"],
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "description": "The command to execute",
+                    }
+                },
+            },
+        },
+    }
+
+
 # execute read tool function
 def execute_read_tool(arguments: Dict) -> str:
     file_path = arguments["file_path"]
@@ -74,10 +96,34 @@ def execute_write_tool(arguments: Dict) -> str:
         return f"Error writing file: {e}"
 
 
+# execute bash tool function
+def execute_bash_tool(arguments: Dict) -> str:
+    # Define the command as a list of strings (highly recommended for security)
+    command = arguments["command"]
+
+    try:
+        # Run the command
+        result = subprocess.run(
+            command,
+            capture_output=True,  # Captures stdout and stderr
+            text=True,  # Returns output as a string instead of bytes
+            check=True,  # Raises an error if the command fails (non-zero exit code)
+        )
+
+        # return output
+        return str(result.stdout)
+
+    except subprocess.CalledProcessError as e:
+        print(f"Command failed with exit code {e.returncode}")
+        return f"Error output:\n{e.stderr}"
+
+
 # execute tool function
 def execute_tool(name, arguments):
     if name == "Read":
         return execute_read_tool(arguments=arguments)
     if name == "Write":
         return execute_write_tool(arguments=arguments)
+    if name == "Bash":
+        return execute_bash_tool(arguments=arguments)
     return f"Unknown tool: {name}"
