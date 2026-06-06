@@ -6,7 +6,12 @@ from openai import OpenAI
 
 # ..custom
 from app.env_config import API_KEY, BASE_URL
-from app.tools import advertise_read_tool, advertise_write_tool, execute_tool
+from app.tools import (
+    advertise_bash_tool,
+    advertise_read_tool,
+    advertise_write_tool,
+    execute_tool,
+)
 
 
 def main():
@@ -23,7 +28,7 @@ def main():
         model="anthropic/claude-haiku-4.5",
         messages=[{"role": "user", "content": args.p}],
         # advertise tools
-        tools=[advertise_read_tool(), advertise_write_tool()],
+        tools=[advertise_read_tool(), advertise_write_tool(), advertise_bash_tool()],
     )
 
     if not chat.choices or len(chat.choices) == 0:
@@ -52,7 +57,11 @@ def main():
             model="anthropic/claude-haiku-4.5",
             messages=messages,
             # advertise tools
-            tools=[advertise_read_tool(), advertise_write_tool()],
+            tools=[
+                advertise_read_tool(),
+                advertise_write_tool(),
+                advertise_bash_tool(),
+            ],
         )
 
         if not chat.choices or len(chat.choices) == 0:
