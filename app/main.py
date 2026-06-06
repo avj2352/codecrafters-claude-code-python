@@ -48,7 +48,7 @@ def main():
             )
 
         chat = client.chat.completions.create(
-            model="anthropic/claude-sonnet-4.6[1m]",
+            model="anthropic/claude-haiku-4.5",
             messages=messages,
             tools=[advertise_read_tool()],
         )
