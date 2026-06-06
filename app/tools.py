@@ -1,4 +1,5 @@
 # advertise tools to the underlying LLM
+import os
 from typing import Dict
 
 
@@ -61,18 +62,16 @@ def execute_read_tool(arguments: Dict) -> str:
 
 
 # execute write tool function
-def execute_write_tool(arguments: Dict) -> int:
+def execute_write_tool(arguments: Dict) -> str:
     file_path = arguments["file_path"]
     content = arguments["content"]
     try:
-        with open(file_path, "r") as f:
-            return f.write(content)
-    except FileNotFoundError:
-        print(f"Error: file not found: {file_path}")
-        return 1
+        os.makedirs(os.path.dirname(file_path) or ".", exist_ok=True)
+        with open(file_path, "w") as f:
+            f.write(content)
+        return "OK"
     except Exception as e:
-        print(f"Error writing file: {e}")
-        return 1
+        return f"Error writing file: {e}"
 
 
 # execute tool function
