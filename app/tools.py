@@ -105,9 +105,10 @@ def execute_bash_tool(arguments: Dict) -> str:
         # Run the command
         result = subprocess.run(
             command,
-            capture_output=True,  # Captures stdout and stderr
-            text=True,  # Returns output as a string instead of bytes
-            check=True,  # Raises an error if the command fails (non-zero exit code)
+            shell=True,
+            capture_output=True,
+            text=True,
+            check=True,
         )
 
         # return output
